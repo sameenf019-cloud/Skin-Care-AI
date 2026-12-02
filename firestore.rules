@@ -1,0 +1,284 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidUserSkinProfile(data, userId) {
+      return data.userId == userId &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('ageRange' in data) || (data.ageRange is string && data.ageRange.size() <= 40)) &&
+             data.skinType in ['Oily', 'Dry', 'Combination', 'Normal', 'Sensitive'] &&
+             isStringList(data.concerns, 10) &&
+             (!('currentProductsNote' in data) || (data.currentProductsNote is string && data.currentProductsNote.size() <= 500)) &&
+             isStringList(data.sensitivities, 15) &&
+             (!('currentRoutineLevel' in data) || (data.currentRoutineLevel is string && data.currentRoutineLevel.size() <= 60)) &&
+             isStringList(data.skincareGoals, 10) &&
+             data.language in ['English', 'Roman Urdu'] &&
+             data.onboardingCompleted is bool &&
+             data.demoSeeded is bool &&
+             data.morningReminderEnabled is bool &&
+             data.eveningReminderEnabled is bool &&
+             data.expirationReminderEnabled is bool &&
+             data.trackingReminderEnabled is bool &&
+             (!('morningReminderTime' in data) || (data.morningReminderTime is string && data.morningReminderTime.size() <= 10)) &&
+             (!('eveningReminderTime' in data) || (data.eveningReminderTime is string && data.eveningReminderTime.size() <= 10)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRoutineStep(data, userId) {
+      return data.userId == userId &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.period in ['MORNING', 'EVENING'] &&
+             data.stepNumber is int && data.stepNumber >= 1 && data.stepNumber <= 20 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+             data.instructions is string && data.instructions.size() <= 600 &&
+             data.frequency is string && data.frequency.size() >= 1 && data.frequency.size() <= 60 &&
+             data.precautions is string && data.precautions.size() <= 400 &&
+             data.completedDate is string && data.completedDate.size() <= 16 &&
+             data.demoItem is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSkincareProduct(data, userId) {
+      return data.userId == userId &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.brand is string && data.brand.size() <= 80 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.ingredients is string && data.ingredients.size() <= 1500 &&
+             data.usageInstructions is string && data.usageInstructions.size() <= 600 &&
+             data.dateStarted is string && data.dateStarted.size() <= 20 &&
+             data.expirationDate is string && data.expirationDate.size() <= 20 &&
+             data.notes is string && data.notes.size() <= 800 &&
+             data.demoItem is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSkinProgressLog(data, userId) {
+      return data.userId == userId &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.dateIso is string && data.dateIso.size() >= 1 && data.dateIso.size() <= 20 &&
+             data.overallScore is int && data.overallScore >= 1 && data.overallScore <= 5 &&
+             data.drynessLevel is int && data.drynessLevel >= 1 && data.drynessLevel <= 5 &&
+             data.oilinessLevel is int && data.oilinessLevel >= 1 && data.oilinessLevel <= 5 &&
+             data.irritationLevel is int && data.irritationLevel >= 1 && data.irritationLevel <= 5 &&
+             data.breakoutsLevel is int && data.breakoutsLevel >= 1 && data.breakoutsLevel <= 5 &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             data.localPhotoUri is string && data.localPhotoUri.size() <= 600 &&
+             data.demoItem is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRoutineCompletion(data, userId) {
+      return data.userId == userId &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.dateIso is string && data.dateIso.size() >= 1 && data.dateIso.size() <= 20 &&
+             data.morningCompletedCount is int && data.morningCompletedCount >= 0 && data.morningCompletedCount <= 30 &&
+             data.morningTotalCount is int && data.morningTotalCount >= 0 && data.morningTotalCount <= 30 &&
+             data.eveningCompletedCount is int && data.eveningCompletedCount >= 0 && data.eveningCompletedCount <= 30 &&
+             data.eveningTotalCount is int && data.eveningTotalCount >= 0 && data.eveningTotalCount <= 30 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'skinType', 'concerns', 'sensitivities',
+                         'skincareGoals', 'language', 'onboardingCompleted', 'demoSeeded',
+                         'morningReminderEnabled', 'eveningReminderEnabled',
+                         'expirationReminderEnabled', 'trackingReminderEnabled',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'ageRange', 'skinType', 'concerns',
+                         'currentProductsNote', 'sensitivities', 'currentRoutineLevel',
+                         'skincareGoals', 'language', 'onboardingCompleted', 'demoSeeded',
+                         'morningReminderEnabled', 'eveningReminderEnabled',
+                         'expirationReminderEnabled', 'trackingReminderEnabled',
+                         'morningReminderTime', 'eveningReminderTime',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserSkinProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserSkinProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'ageRange', 'skinType', 'concerns',
+                         'currentProductsNote', 'sensitivities', 'currentRoutineLevel',
+                         'skincareGoals', 'language', 'onboardingCompleted', 'demoSeeded',
+                         'morningReminderEnabled', 'eveningReminderEnabled',
+                         'expirationReminderEnabled', 'trackingReminderEnabled',
+                         'morningReminderTime', 'eveningReminderTime', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /routine_steps/{stepId} {
+        allow get: if isOwner(userId) && isValidId(stepId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(stepId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'period', 'stepNumber', 'category', 'productName',
+                           'instructions', 'frequency', 'precautions', 'completedDate',
+                           'demoItem', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'period', 'stepNumber', 'category', 'productName',
+                           'instructions', 'frequency', 'precautions', 'completedDate',
+                           'demoItem', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidRoutineStep(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(stepId) &&
+                         isValidRoutineStep(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'period', 'stepNumber', 'category', 'productName',
+                           'instructions', 'frequency', 'precautions', 'completedDate',
+                           'demoItem', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(stepId);
+      }
+
+      match /products/{productId} {
+        allow get: if isOwner(userId) && isValidId(productId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'brand', 'category', 'ingredients',
+                           'usageInstructions', 'dateStarted', 'expirationDate',
+                           'notes', 'demoItem', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'brand', 'category', 'ingredients',
+                           'usageInstructions', 'dateStarted', 'expirationDate',
+                           'notes', 'demoItem', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSkincareProduct(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         isValidSkincareProduct(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'brand', 'category', 'ingredients',
+                           'usageInstructions', 'dateStarted', 'expirationDate',
+                           'notes', 'demoItem', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(productId);
+      }
+
+      match /progress_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateIso', 'overallScore', 'drynessLevel',
+                           'oilinessLevel', 'irritationLevel', 'breakoutsLevel',
+                           'notes', 'localPhotoUri', 'demoItem', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateIso', 'overallScore', 'drynessLevel',
+                           'oilinessLevel', 'irritationLevel', 'breakoutsLevel',
+                           'notes', 'localPhotoUri', 'demoItem', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSkinProgressLog(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         isValidSkinProgressLog(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dateIso', 'overallScore', 'drynessLevel',
+                           'oilinessLevel', 'irritationLevel', 'breakoutsLevel',
+                           'notes', 'localPhotoUri', 'demoItem', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /routine_completions/{dateIso} {
+        allow get: if isOwner(userId) && isValidId(dateIso);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(dateIso) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateIso', 'morningCompletedCount', 'morningTotalCount',
+                           'eveningCompletedCount', 'eveningTotalCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateIso', 'morningCompletedCount', 'morningTotalCount',
+                           'eveningCompletedCount', 'eveningTotalCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidRoutineCompletion(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(dateIso) &&
+                         isValidRoutineCompletion(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'morningCompletedCount', 'morningTotalCount',
+                           'eveningCompletedCount', 'eveningTotalCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(dateIso);
+      }
+    }
+  }
+}

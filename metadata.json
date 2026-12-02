@@ -1,0 +1,6 @@
+{
+  "name": "SkinCare AI",
+  "description": "AI-powered skincare companion for personalized routines, product library management, skin progress tracking, and Gemini skincare guidance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

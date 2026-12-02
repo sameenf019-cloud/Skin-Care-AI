@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserSkinProfile": {
+      "title": "UserSkinProfile",
+      "description": "Personalized skincare profile, preferences, and reminder settings for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name shown in greetings." },
+        "email": { "type": "string", "description": "Account email address." },
+        "ageRange": { "type": "string", "description": "Selected age range." },
+        "skinType": {
+          "type": "string",
+          "enum": ["Oily", "Dry", "Combination", "Normal", "Sensitive"],
+          "description": "Primary skin type."
+        },
+        "concerns": { "type": "array", "description": "Main skin concerns (max 10)." },
+        "currentProductsNote": { "type": "string", "description": "Current skincare products summary." },
+        "sensitivities": { "type": "array", "description": "Known ingredient sensitivities (max 15)." },
+        "currentRoutineLevel": { "type": "string", "description": "Current routine experience/frequency." },
+        "skincareGoals": { "type": "array", "description": "User skincare goals (max 10)." },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Roman Urdu"],
+          "description": "Preferred AI assistant & UI language."
+        },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether onboarding questionnaire was completed." },
+        "demoSeeded": { "type": "boolean", "description": "Whether starter demo data is currently active." },
+        "morningReminderEnabled": { "type": "boolean", "description": "Morning skincare reminder toggle." },
+        "eveningReminderEnabled": { "type": "boolean", "description": "Evening skincare reminder toggle." },
+        "expirationReminderEnabled": { "type": "boolean", "description": "Product expiration reminder toggle." },
+        "trackingReminderEnabled": { "type": "boolean", "description": "Daily skin tracking reminder toggle." },
+        "morningReminderTime": { "type": "string", "description": "HH:mm morning reminder time." },
+        "eveningReminderTime": { "type": "string", "description": "HH:mm evening reminder time." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "skinType",
+        "concerns",
+        "sensitivities",
+        "skincareGoals",
+        "language",
+        "onboardingCompleted",
+        "demoSeeded",
+        "morningReminderEnabled",
+        "eveningReminderEnabled",
+        "expirationReminderEnabled",
+        "trackingReminderEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoutineStep": {
+      "title": "RoutineStep",
+      "description": "A morning or evening skincare routine step.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "period": { "type": "string", "enum": ["MORNING", "EVENING"] },
+        "stepNumber": { "type": "integer", "description": "Sequential order in routine." },
+        "category": { "type": "string", "description": "Product category." },
+        "productName": { "type": "string", "description": "Product name." },
+        "instructions": { "type": "string", "description": "Application instructions." },
+        "frequency": { "type": "string", "description": "Recommended frequency." },
+        "precautions": { "type": "string", "description": "Important precautions." },
+        "completedDate": { "type": "string", "description": "ISO date YYYY-MM-DD when last completed." },
+        "demoItem": { "type": "boolean", "description": "Whether this item is sample demo data." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "userId",
+        "period",
+        "stepNumber",
+        "category",
+        "productName",
+        "instructions",
+        "frequency",
+        "precautions",
+        "completedDate",
+        "demoItem",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SkincareProduct": {
+      "title": "SkincareProduct",
+      "description": "A skincare product in the user's personal product library.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "name": { "type": "string", "description": "Product name." },
+        "brand": { "type": "string", "description": "Brand name." },
+        "category": { "type": "string", "description": "Category (Cleanser, Serum, etc.)." },
+        "ingredients": { "type": "string", "description": "User-entered ingredient list." },
+        "usageInstructions": { "type": "string", "description": "How to use." },
+        "dateStarted": { "type": "string", "description": "ISO date started." },
+        "expirationDate": { "type": "string", "description": "ISO expiration date." },
+        "notes": { "type": "string", "description": "Personal notes." },
+        "demoItem": { "type": "boolean", "description": "Whether this product is sample demo data." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "userId",
+        "name",
+        "brand",
+        "category",
+        "ingredients",
+        "usageInstructions",
+        "dateStarted",
+        "expirationDate",
+        "notes",
+        "demoItem",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SkinProgressLog": {
+      "title": "SkinProgressLog",
+      "description": "Daily skin condition log and journal entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "dateIso": { "type": "string", "description": "ISO date YYYY-MM-DD." },
+        "overallScore": { "type": "integer", "description": "Overall skin comfort rating 1..5." },
+        "drynessLevel": { "type": "integer", "description": "Dryness rating 1..5." },
+        "oilinessLevel": { "type": "integer", "description": "Oiliness rating 1..5." },
+        "irritationLevel": { "type": "integer", "description": "Irritation rating 1..5." },
+        "breakoutsLevel": { "type": "integer", "description": "Breakouts rating 1..5." },
+        "notes": { "type": "string", "description": "Journal notes." },
+        "localPhotoUri": { "type": "string", "description": "Device-private photo URI." },
+        "demoItem": { "type": "boolean", "description": "Whether this entry is sample demo data." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "userId",
+        "dateIso",
+        "overallScore",
+        "drynessLevel",
+        "oilinessLevel",
+        "irritationLevel",
+        "breakoutsLevel",
+        "notes",
+        "localPhotoUri",
+        "demoItem",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoutineCompletion": {
+      "title": "RoutineCompletion",
+      "description": "Daily routine completion summary for progress charts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "dateIso": { "type": "string", "description": "ISO date YYYY-MM-DD." },
+        "morningCompletedCount": { "type": "integer" },
+        "morningTotalCount": { "type": "integer" },
+        "eveningCompletedCount": { "type": "integer" },
+        "eveningTotalCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "userId",
+        "dateIso",
+        "morningCompletedCount",
+        "morningTotalCount",
+        "eveningCompletedCount",
+        "eveningTotalCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSkinProfile" },
+      "description": "Per-user skin profile, preferences, and reminder configuration."
+    },
+    "/users/{userId}/routine_steps/{stepId}": {
+      "schema": { "$ref": "#/entities/RoutineStep" },
+      "description": "Morning and evening routine steps owned by the user."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/SkincareProduct" },
+      "description": "Personal skincare product library owned by the user."
+    },
+    "/users/{userId}/progress_logs/{logId}": {
+      "schema": { "$ref": "#/entities/SkinProgressLog" },
+      "description": "Skin progress logs and journal entries owned by the user."
+    },
+    "/users/{userId}/routine_completions/{dateIso}": {
+      "schema": { "$ref": "#/entities/RoutineCompletion" },
+      "description": "Daily routine completion counts for progress charts."
+    }
+  }
+}

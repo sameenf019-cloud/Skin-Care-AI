@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-skincare-07d69303-054a-4342-800c-0a33fa248d14</string>
+    <string name="recaptcha_site_key" translatable="false">6Ldzjj0uAAAAAGbyOsg5W0wLWbjrKXEvdrvODxYV</string>
+</resources>
